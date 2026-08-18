@@ -247,10 +247,13 @@
       .node-canvas-inner {
         transform: scale(0.58);
         transform-origin: top center;
+        /* Clip transform overflow so scaled canvas never causes horizontal scroll */
+        overflow: hidden;
       }
 
       #flow-canvas {
         min-height: 280px !important;
+        overflow: hidden;
       }
     }
 
@@ -463,7 +466,7 @@
                   </div>
                   <div id="flowNode1Status" contenteditable="true" spellcheck="false" title="Click to edit query prompt"
                     class="text-[10px] text-on-surface hover:text-white px-1 py-0.5 rounded cursor-text outline-none border border-transparent hover:border-white/20 focus:border-primary-container focus:bg-primary-container/10 transition-colors truncate">
-                    "Find latest AI news"</div>
+                    "Find latest news"</div>
                 </div>
                 <div
                   class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-surface border border-white/20 rounded-full">
@@ -1127,22 +1130,25 @@ streaming:
     let traceTimer = null;
     let traceRunning = false;
 
-    let userCustomQuery = 'Find latest AI news';
+    let userCustomQuery = 'Find latest news';
     let userCustomRoute = "state.next = 'search_tool'";
 
     function resetNodeStates() {
+      // Always remove active glow from all nodes
       for (let i = 1; i <= 4; i++) {
         const el = document.getElementById('flowNode' + i);
         if (el) el.classList.remove('is-active');
       }
-      const s1 = document.getElementById('flowNode1Status');
-      const s2 = document.getElementById('flowNode2Status');
+      // Nodes 3 & 4 always reset to clean defaults
       const s3 = document.getElementById('flowNode3Status');
       const s4 = document.getElementById('flowNode4Status');
-      if (s1 && !s1.textContent.trim()) s1.textContent = '"' + userCustomQuery + '"';
-      if (s2 && !s2.textContent.trim()) s2.textContent = userCustomRoute;
       if (s3) s3.textContent = 'Standby';
       if (s4) s4.textContent = 'Waiting...';
+      // Nodes 1 & 2 keep user-edited content but only fill if currently empty
+      const s1 = document.getElementById('flowNode1Status');
+      const s2 = document.getElementById('flowNode2Status');
+      if (s1 && !s1.textContent.trim()) s1.textContent = '"' + userCustomQuery + '"';
+      if (s2 && !s2.textContent.trim()) s2.textContent = userCustomRoute;
     }
 
     // Direct inline node edit listeners

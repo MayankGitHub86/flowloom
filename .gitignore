@@ -1,5 +1,13 @@
+# macOS
 .DS_Store
+
+# Windows
 Thumbs.db
+desktop.ini
+
+# Editor
 .vscode/
-.gemini/
+.idea/
+
+# Scratch / notes
 *.log

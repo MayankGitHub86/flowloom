@@ -1,26 +1,41 @@
 # Flowloom
 
-> Open-source visual runtime and observability platform for LangGraph agents.
+**Open-source observable runtime for LangGraph agents.**
 
-Flowloom provides interactive DAG visualization, real-time Server-Sent Events (SSE) streaming, durable PostgreSQL checkpointing, and in-browser AST synchronization without intrusive decorators.
+Flowloom gives you time-travel debugging, human-in-the-loop controls, and real-time execution streaming — without intrusive code decorators.
 
-## ⚡ Architecture
-- **Single-File Distribution**: Built entirely with static HTML5, Tailwind CSS, and vanilla ES6+ JavaScript.
-- **Zero Build Step**: No npm build, bundling, or node modules required to run.
+## What this is
 
-## 🚀 Running Locally
+A static single-file HTML landing page with a fully interactive in-browser demo. There is **no build step, no framework, no backend** — just `index.html`.
 
-To run locally with Python's built-in static server:
+## Run locally
 
 ```bash
-# Start local HTTP server on port 5500
-python -m http.server 5500 --bind 127.0.0.1
+# Python (built-in — works everywhere)
+python -m http.server 5500
+
+# Then open:
+# http://localhost:5500
 ```
 
-Then open your browser and navigate to:
-**[http://127.0.0.1:5500](http://127.0.0.1:5500)** (or `http://localhost:5500`)
+## Interactive features
 
-## 🛠️ Features
-- **Interactive Visualizer Canvas (`#demo`)**: Real-time step-by-step DAG execution and breakpoint stepper.
-- **In-Browser Code Suite (`#code`)**: Live Python and TypeScript LangGraph editor with dynamic line counting and AST state synchronization.
-- **Durable Checkpointing**: Time-travel debugging and human-in-the-loop (HITL) approval gates.
+- **Node Visualizer** — click any node label to edit it inline
+- **Play / Step debugger** — auto-play or step through checkpoints one at a time
+- **Live IDE** — edit `agent.py`, `graph.ts`, or `config.yaml` directly in the browser; edits sync to the graph
+- **Konami code** — try it on the visualizer canvas ↑↑↓↓←→←→BA
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `index.html` | Production entry point (served directly) |
+| `code.html` | Master source (kept as a second copy; always synced to `index.html`) |
+| `DESIGN.md` | Design system tokens and layout spec |
+| `DECISIONS.md` | Architecture decisions template |
+
+## Stack
+
+- HTML5 + Tailwind CSS (CDN) + Vanilla JS (ES6+)
+- Google Fonts: Inter + Material Symbols
+- No npm, no bundler, no dependencies to install
