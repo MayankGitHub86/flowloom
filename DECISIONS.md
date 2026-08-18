@@ -19,3 +19,48 @@ I used AI tooling (Antigravity) throughout the build — for scaffolding the ini
 **What I personally verified:** I manually tested the page at 390px and 1440px viewport widths in the browser myself rather than trusting automated reports. I clicked through every interactive element — Play, Pause, Step, all three IDE tabs, the copy button, the reset template button, the mobile hamburger menu, and the Konami code — multiple times to confirm reliability. I also checked the browser console for errors after each significant round of changes.
 
 **What I changed or rejected:** I made the explicit call to remove the dark/light theme toggle once I found the light theme was incompletely specified — shipping a half-implemented second theme is worse than shipping one fully-finished one, so I cut it. I also stripped down the hover animations on the flow nodes that the AI added. They created competing motion moments, which ran against the design principle I set for this page: exactly one signature animation (the scroll-triggered edge draw-in) that earns its keep, rather than several smaller ones that collectively make the page feel restless. The final node hover state is a single border-color transition — fast, contained, non-distracting.
+
+---
+
+## Deployment Details
+
+| Item | Link |
+|------|------|
+| **Live Site** | [https://flowloom-psi.vercel.app](https://flowloom-psi.vercel.app) |
+| **GitHub Repo** | [https://github.com/MayankGitHub86/flowloom](https://github.com/MayankGitHub86/flowloom) |
+| **Vercel Dashboard** | [https://vercel.com/mayanks-projects-a9062d58/flowloom](https://vercel.com/mayanks-projects-a9062d58/flowloom) |
+
+## Tech Stack
+
+| Layer | Choice |
+|-------|--------|
+| Structure | Single-file semantic HTML5 (`index.html`, ~68 KB) |
+| Styling | Tailwind CSS v3 (CDN) + custom `<style>` block |
+| Logic | Vanilla ES6+ JavaScript — no framework, no build step |
+| Icons | Material Symbols Outlined (Google Fonts) |
+| Typography | Inter (Google Fonts) |
+| Hosting | Vercel (static deployment, connected to GitHub) |
+
+## File Structure
+
+```
+flowloom/
+├── index.html       ← Production entry point (served by Vercel)
+├── code.html        ← Master source (always synced to index.html)
+├── DESIGN.md        ← Design system tokens: colors, typography, spacing, elevation
+├── README.md        ← Project overview and local run instructions
+├── DECISIONS.md     ← This file — architecture decisions
+├── screen.png       ← UI mockup asset
+└── .gitignore       ← Ignores OS/editor junk files
+```
+
+## Interactive Features Shipped
+
+1. **DAG Visualizer** — 4-node directed graph (User Input → Router Agent → web_search → LLM Synthesize) with scroll-triggered SVG edge draw-in animation
+2. **Play / Step Debugger** — auto-play full 6-step trace or advance one checkpoint at a time
+3. **Inline Node Editing** — click any node label or status text to edit it; edits persist across trace runs
+4. **Live In-Browser IDE** — contenteditable code editor with 3 tabs (`agent.py`, `graph.ts`, `config.yaml`), dynamic line numbers, and regex-based AST sync back to the visualizer
+5. **Copy / Share / Reset** — clipboard copy, URL fragment sharing, and template reset per tab
+6. **Mobile Responsive** — hamburger menu at <768px, scaled canvas, `overflow-x-hidden` body
+7. **Accessibility** — `prefers-reduced-motion` support, `focus-visible` outlines, ARIA labels
+8. **Konami Code Easter Egg** — ↑↑↓↓←→←→BA triggers rainbow pulse on canvas nodes
