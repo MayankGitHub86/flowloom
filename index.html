@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Flowloom is an open-source observable runtime for LangGraph agents — with time-travel debugging, human-in-the-loop controls, and real-time execution streaming.">
+  <title>Flowloom - Open-source agent runtime</title>
+  <!-- SVG Favicon: same 3-node graph mark as the nav logo -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='5' cy='12' r='3.5' fill='%236d5ef8'/%3E%3Ccircle cx='19' cy='6' r='2.5' fill='%236d5ef8' opacity='.75'/%3E%3Ccircle cx='19' cy='18' r='2.5' fill='%23c5c0ff' opacity='.55'/%3E%3Cline x1='8.4' y1='10.5' x2='16.6' y2='7' stroke='%236d5ef8' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='8.4' y1='13.5' x2='16.6' y2='17' stroke='%236d5ef8' stroke-width='1.5' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E">
+  <!-- Open Graph + Twitter Card -->
+  <meta property="og:title" content="Flowloom — Open-source agent runtime">
+  <meta property="og:description"
+    content="Flowloom is the observable runtime for complex LLM applications. Time-travel debugging, human-in-the-loop controls, and real-time streaming — built on LangGraph.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Flowloom — Open-source agent runtime">
+  <meta name="twitter:description"
+    content="Flowloom is the observable runtime for complex LLM applications. Time-travel debugging, human-in-the-loop controls, and real-time streaming — built on LangGraph.">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <!-- Material Symbols -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Tailwind Config -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#bab8b9",
+            "on-primary-fixed": "#140067",
+            "surface-container-highest": "#333535",
+            "on-surface": "#e2e2e2",
+            "on-error": "#690005",
+            "secondary": "#c8c6c7",
+            "on-tertiary-fixed-variant": "#713700",
+            "tertiary-fixed-dim": "#ffb785",
+            "secondary-fixed-dim": "#c8c6c7",
+            "surface-container-low": "#1a1c1c",
+            "surface-dim": "#121414",
+            "secondary-fixed": "#e5e2e3",
+            "surface-tint": "#c5c0ff",
+            "tertiary-container": "#b85d00",
+            "tertiary": "#ffb785",
+            "primary-container": "#6d5ef8",
+            "inverse-on-surface": "#2f3131",
+            "outline": "#928ea1",
+            "error-container": "#93000a",
+            "surface": "#121414",
+            "inverse-surface": "#e2e2e2",
+            "surface-container": "#1e2020",
+            "surface-container-lowest": "#0c0f0f",
+            "tertiary-fixed": "#ffdcc6",
+            "outline-variant": "#474555",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-container": "#fffeff",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#301400",
+            "inverse-primary": "#5543df",
+            "surface-container-high": "#282a2b",
+            "on-primary-fixed-variant": "#3c22c7",
+            "secondary-container": "#4a494a",
+            "on-primary": "#2600a1",
+            "surface-bright": "#38393a",
+            "on-secondary-fixed-variant": "#474647",
+            "on-tertiary": "#502500",
+            "on-background": "#e2e2e2",
+            "on-primary-container": "#ffffff",
+            "primary-fixed-dim": "#c5c0ff",
+            "on-secondary-fixed": "#1c1b1c",
+            "primary-fixed": "#e4dfff",
+            "on-surface-variant": "#c8c4d8",
+            "background": "#121414",
+            "surface-variant": "#333535",
+            "on-secondary": "#313031",
+            "primary": "#c5c0ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "section-lg": "160px",
+            "xs": "4px",
+            "sm": "8px",
+            "xl": "32px",
+            "lg": "24px",
+            "gutter": "24px",
+            "md": "16px",
+            "section-sm": "96px",
+            "base": "8px"
+          },
+          "fontFamily": {
+            "display-xl": ["Inter"],
+            "headline-xl": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "display-xl": ["72px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "600" }],
+            "headline-xl": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.035em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "1.6", "letterSpacing": "0em", "fontWeight": "400" }],
+            "display-lg": ["56px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "1.6", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "1.3", "letterSpacing": "-0.025em", "fontWeight": "500" }],
+            "label-sm": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Glow & Backgrounds */
+    body {
+      background-color: #0c0f0f;
+      /* Using surface-container-lowest */
+      color: #e2e2e2;
+      overflow-x: hidden;
+    }
+
+    .dot-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .glow-radial {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(109, 94, 248, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      /* Prevent this 800px element from creating horizontal scroll on mobile */
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Material Symbols Setup */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Animated Edges — NOT on load; IntersectionObserver adds .edges-triggered
+           to #flow-canvas when the demo section scrolls into view (threshold 0.3). */
+    .edge-path {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      /* animation removed from here intentionally */
+    }
+
+    /* Class toggled by JS when demo enters viewport */
+    .edges-triggered .edge-path {
+      animation: drawEdge 2s ease-in-out forwards;
+    }
+
+    @keyframes drawEdge {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Node Hover & Active Effects */
+    .flow-node:hover {
+      border-color: #6d5ef8;
+    }
+
+    .flow-node.is-active {
+      border-color: #6d5ef8 !important;
+      box-shadow: 0 0 20px rgba(109, 94, 248, 0.35) !important;
+      opacity: 1 !important;
+    }
+
+    /* Easter Egg Smiley Classes */
+    .konami-active .node-input {
+      transform: translate(-100px, -50px);
+    }
+
+    .konami-active .node-router {
+      transform: translate(100px, -50px);
+    }
+
+    .konami-active .node-tool {
+      transform: translate(0, 50px);
+      width: 200px;
+      border-radius: 50px 50px 0 0;
+      border-bottom: 0;
+    }
+
+    .konami-active .edge-svg {
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .konami-active .flow-node {
+      transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    /* Utility */
+    .hairline-border {
+      border: 1px solid rgba(250, 250, 250, 0.08);
+    }
+
+    .hairline-border-t {
+      border-top: 1px solid rgba(250, 250, 250, 0.08);
+    }
+
+    .hairline-border-b {
+      border-bottom: 1px solid rgba(250, 250, 250, 0.08);
+    }
+
+    .hairline-border-r {
+      border-right: 1px solid rgba(250, 250, 250, 0.08);
+    }
+
+    .hairline-border-l {
+      border-left: 1px solid rgba(250, 250, 250, 0.08);
+    }
+
+    /* Responsive: scale down the flow canvas node layout on narrow viewports.
+           Scale 0.58 chosen so node label-sm text (12px * 0.58 = ~7px rendered)
+           remains legible; 0.44 was below the ~8px legibility threshold. */
+    @media (max-width: 767px) {
+      .node-canvas-inner {
+        transform: scale(0.58);
+        transform-origin: top center;
+      }
+
+      #flow-canvas {
+        min-height: 280px !important;
+      }
+    }
+
+    /* Mobile navigation dropdown */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: rgba(12, 15, 15, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(250, 250, 250, 0.08);
+      padding: 16px 24px;
+      z-index: 49;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mobile-menu.is-open {
+      display: flex;
+    }
+
+    /* Custom Scrollbar for side panel */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Trace entry fade-in: JS sets .visible after appending to DOM */
+    .trace-entry {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .trace-entry.visible {
+      opacity: 1;
+    }
+
+    /* ─── Keyboard focus indicator (✕ mouse, ✓ keyboard) ──────────── */
+    :focus-visible {
+      outline: 2px solid #6d5ef8;
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    /* ─── Reduced motion ──────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+
+      /* Edge animation: skip draw, show edges immediately */
+      .edge-path,
+      .edges-triggered .edge-path {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+
+      /* Hero badge pulse: stop */
+      .animate-pulse {
+        animation: none !important;
+      }
+
+      /* Konami egg transition: instant */
+      .konami-active .flow-node {
+        transition: none !important;
+      }
+
+      /* Trace fade-in: skip, show immediately */
+      .trace-entry {
+        transition: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="antialiased dot-pattern relative overflow-x-hidden">
+  <div class="glow-radial"></div>
+  <!-- Navigation -->
+  <nav
+    class="relative top-0 sticky z-50 bg-background/80 backdrop-blur-md border-b border-white/5 flex justify-between items-center h-16 px-6 max-w-[1440px] mx-auto">
+    <!-- Mobile dropdown menu (fixed, full-width) -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="font-body-md text-body-md text-on-surface font-medium" href="#features">Product</a>
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors"
+        href="#demo">Demo</a>
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors"
+        href="#code">Code</a>
+      <span class="font-body-md text-body-md text-on-surface-variant opacity-40 cursor-default select-none">Docs</span>
+      <span
+        class="font-body-md text-body-md text-on-surface-variant opacity-40 cursor-default select-none">GitHub</span>
+    </div>
+    <div class="flex items-center gap-md">
+      <!-- Inline SVG logo mark: three nodes + two edges representing a DAG/flow graph -->
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="5" cy="12" r="3.5" fill="#6d5ef8" />
+        <circle cx="19" cy="6" r="2.5" fill="#6d5ef8" opacity="0.75" />
+        <circle cx="19" cy="18" r="2.5" fill="#c5c0ff" opacity="0.55" />
+        <line x1="8.4" y1="10.5" x2="16.6" y2="7" stroke="#6d5ef8" stroke-width="1.5" stroke-linecap="round" />
+        <line x1="8.4" y1="13.5" x2="16.6" y2="17" stroke="#6d5ef8" stroke-width="1.5" stroke-linecap="round"
+          opacity="0.6" />
+      </svg>
+      <span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface">Flowloom</span>
+    </div>
+    <div class="hidden md:flex gap-lg items-center">
+      <a class="font-body-md text-body-md text-on-surface font-medium hover:text-primary transition-colors duration-200"
+        href="#features">Product</a>
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200"
+        href="#demo">Demo</a>
+      <span class="font-body-md text-body-md text-on-surface-variant opacity-40 cursor-default select-none"
+        title="Documentation coming soon">Docs</span>
+      <span class="font-body-md text-body-md text-on-surface-variant opacity-40 cursor-default select-none"
+        title="GitHub repository coming soon">GitHub</span>
+    </div>
+    <div class="flex items-center gap-md">
+      <!-- Hamburger: mobile only, replaces theme toggle -->
+      <button
+        class="md:hidden text-on-surface-variant hover:text-on-surface flex items-center justify-center h-8 w-8 rounded transition-colors"
+        id="hamburgerBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="material-symbols-outlined text-[20px]" id="hamburgerIcon">menu</span>
+      </button>
+      <a class="hidden md:inline-flex bg-primary-container text-on-primary-container font-body-md text-body-md px-4 py-2 rounded-lg font-medium hover:opacity-90 transition-opacity"
+        href="#demo">Start Building</a>
+    </div>
+  </nav>
+  <main class="relative z-10">
+    <!-- Hero Section -->
+    <section class="max-w-[1440px] mx-auto px-6 pt-section-lg pb-section-sm flex flex-col items-center text-center">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-surface/50 text-primary mb-8 font-label-sm text-label-sm backdrop-blur-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+        Open-source agent runtime
+      </div>
+      <h1 class="font-display-xl text-display-xl text-on-surface max-w-4xl mb-6">
+        Debug AI agents like <br class="hidden md:block"> you debug code.
+      </h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-12">
+        Flowloom is the observable runtime for complex LLM applications. Built on top of LangGraph checkpointing to
+        provide human-in-the-loop controls, time-travel debugging, and streaming execution traces.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+        <a class="bg-primary-container text-on-primary-container px-6 py-3 rounded-lg font-body-md text-body-md font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+          href="#demo">
+          Start building — free
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+        <a class="border border-white/10 bg-transparent text-on-surface px-6 py-3 rounded-lg font-body-md text-body-md hover:bg-white/5 transition-colors flex items-center justify-center gap-2"
+          href="#code">
+          <span class="material-symbols-outlined text-[18px]">code</span>
+          View the API
+        </a>
+      </div>
+    </section>
+    <!-- Demo / Visualizer Section -->
+    <section class="max-w-[1200px] mx-auto px-6 pb-section-lg" id="demo" style="scroll-margin-top: 64px;">
+      <div
+        class="flex flex-col md:flex-row h-auto md:h-[600px] bg-surface rounded-xl hairline-border overflow-hidden shadow-2xl shadow-black/50">
+        <!-- Canvas Area -->
+        <div class="relative flex-1 bg-surface-container-lowest dot-pattern overflow-hidden p-8 min-h-[400px]"
+          id="flow-canvas">
+          <!-- Interactive Builder Indicator -->
+          <div
+            class="absolute top-3 left-3 z-10 flex items-center gap-2 bg-surface-container/90 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10 text-[11px] text-on-surface-variant font-medium select-none shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-on-surface">Interactive Canvas</span>
+            <span class="opacity-30">&bull;</span>
+            <span class="text-primary font-normal">Click text on nodes to edit</span>
+          </div>
+          <!-- SVG Edges Layer -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none edge-svg" style="z-index: 1;">
+            <defs>
+              <linearGradient id="edge-grad" x1="0%" x2="100%" y1="0%" y2="0%">
+                <stop offset="0%" stop-color="rgba(109, 94, 248, 0.2)"></stop>
+                <stop offset="100%" stop-color="rgba(109, 94, 248, 0.8)"></stop>
+              </linearGradient>
+            </defs>
+            <!-- Approximated paths for visual demo -->
+            <path class="edge-path" d="M 150 100 C 250 100, 250 250, 350 250" fill="none" stroke="url(#edge-grad)"
+              stroke-width="2"></path>
+            <path class="edge-path" d="M 500 250 C 600 250, 600 100, 700 100" fill="none" stroke="url(#edge-grad)"
+              stroke-width="2" style="animation-delay: 0.5s;"></path>
+            <path d="M 500 250 C 600 250, 600 400, 700 400" fill="none" stroke="rgba(255,255,255,0.1)"
+              stroke-dasharray="4 4" stroke-width="2"></path>
+          </svg>
+          <!-- Nodes -->
+          <div class="absolute top-0 left-0 w-full h-full flex items-center justify-center" style="z-index: 2;">
+            <div class="relative w-full max-w-3xl h-full node-canvas-inner">
+              <!-- Node 1: Input (Editable) -->
+              <div id="flowNode1"
+                class="flow-node node-input absolute top-[80px] left-[0px] w-[190px] bg-surface-container border border-white/10 rounded-lg p-3 shadow-lg flex items-center gap-3 transition-all duration-300">
+                <div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">person</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-label-sm text-label-sm text-on-surface flex items-center justify-between">
+                    <span>User Input</span>
+                    <span class="material-symbols-outlined text-[12px] opacity-30">edit</span>
+                  </div>
+                  <div id="flowNode1Status" contenteditable="true" spellcheck="false" title="Click to edit query prompt"
+                    class="text-[10px] text-on-surface hover:text-white px-1 py-0.5 rounded cursor-text outline-none border border-transparent hover:border-white/20 focus:border-primary-container focus:bg-primary-container/10 transition-colors truncate">
+                    "Find latest AI news"</div>
+                </div>
+                <div
+                  class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-surface border border-white/20 rounded-full">
+                </div>
+              </div>
+              <!-- Node 2: Router (Editable) -->
+              <div id="flowNode2"
+                class="flow-node node-router absolute top-[230px] left-[260px] w-[210px] bg-surface-container border border-primary-container/50 shadow-[0_0_15px_rgba(109,94,248,0.15)] rounded-lg p-3 flex flex-col gap-2 transition-all duration-300">
+                <div
+                  class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-surface border border-white/20 rounded-full">
+                </div>
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px] text-primary-container">route</span>
+                    <div class="font-label-sm text-label-sm text-on-surface">Router Agent</div>
+                  </div>
+                  <span class="material-symbols-outlined text-[12px] opacity-30">edit</span>
+                </div>
+                <div id="flowNode2Status" contenteditable="true" spellcheck="false" title="Click to edit router logic"
+                  class="bg-surface-container-lowest border border-white/5 rounded p-2 text-[10px] font-mono text-on-surface-variant hover:text-white focus:text-white cursor-text outline-none focus:border-primary-container focus:bg-primary-container/10 transition-colors">
+                  state.next = 'search_tool'</div>
+                <div
+                  class="absolute right-0 top-1/4 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-primary-container rounded-full shadow-[0_0_8px_rgba(109,94,248,0.8)]">
+                </div>
+                <div
+                  class="absolute right-0 top-3/4 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-surface border border-white/20 rounded-full">
+                </div>
+              </div>
+              <!-- Node 3: Tool Call (Editable) -->
+              <div id="flowNode3"
+                class="flow-node node-tool absolute top-[80px] left-[550px] w-[180px] bg-surface-container border border-white/10 rounded-lg p-3 shadow-lg flex items-center gap-3 opacity-90 transition-all duration-300">
+                <div
+                  class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-primary-container rounded-full">
+                </div>
+                <div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">search</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div contenteditable="true" spellcheck="false" title="Click to edit tool name"
+                    class="font-label-sm text-label-sm text-on-surface hover:text-white cursor-text outline-none focus:border-b focus:border-primary-container truncate">
+                    web_search</div>
+                  <div id="flowNode3Status" class="text-[10px] text-on-surface-variant truncate">Standby</div>
+                </div>
+                <div
+                  class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-surface border border-white/20 rounded-full">
+                </div>
+              </div>
+              <!-- Node 4: LLM Output (Editable) -->
+              <div id="flowNode4"
+                class="flow-node node-llm absolute top-[380px] left-[550px] w-[180px] bg-surface-container border border-white/10 rounded-lg p-3 shadow-lg flex items-center gap-3 opacity-50 transition-all duration-300">
+                <div
+                  class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-surface border border-white/20 rounded-full">
+                </div>
+                <div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">smart_toy</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div contenteditable="true" spellcheck="false" title="Click to edit node label"
+                    class="font-label-sm text-label-sm text-on-surface hover:text-white cursor-text outline-none focus:border-b focus:border-primary-container truncate">
+                    LLM Synthesize</div>
+                  <div id="flowNode4Status" class="text-[10px] text-on-surface-variant truncate">Waiting...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Execution Trace Panel -->
+        <div class="w-full md:w-80 hairline-border-l bg-surface-container flex flex-col">
+          <div class="p-4 hairline-border-b bg-surface-container-low flex flex-col gap-2">
+            <div class="flex justify-between items-center">
+              <span class="font-label-sm text-label-sm text-on-surface font-medium">Execution Trace</span>
+              <div class="flex gap-1">
+                <button id="tracePlayBtn" aria-label="Play trace"
+                  class="flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary-container hover:opacity-90 transition-all text-[11px] font-medium shadow-[0_0_8px_rgba(109,94,248,0.4)]"><span
+                    class="material-symbols-outlined text-[14px]" id="tracePlayIcon">play_arrow</span><span
+                    id="tracePlayLabel">Play</span></button>
+                <button id="traceStepBtn" aria-label="Step forward one entry" title="Step forward (Execute one checkpoint at a time)"
+                  class="flex items-center gap-1 px-2 py-1 rounded bg-surface border border-white/10 hover:bg-white/5 hover:border-white/20 text-on-surface-variant hover:text-white transition-all text-[11px] font-medium cursor-pointer">
+                  <span class="material-symbols-outlined text-[14px]">redo</span>
+                  <span>Step</span>
+                </button>
+              </div>
+            </div>
+            <!-- Simulated-data honesty label -->
+            <span
+              class="self-start text-[10px] text-on-surface-variant opacity-40 px-2 py-0.5 rounded-full border border-white/[0.07] select-none font-label-sm">Simulated
+              run — illustrative output</span>
+          </div>
+          <div id="traceEntries" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Trace entries rendered by JS on scroll-into-view or Play click -->
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Features Bento Grid -->
+    <section class="max-w-[1200px] mx-auto px-6 py-section-sm" id="features" style="scroll-margin-top: 64px;">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1 -->
+        <div
+          class="bg-surface border border-white/5 rounded-xl p-lg flex flex-col gap-4 hover:border-white/10 transition-colors">
+          <div
+            class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center border border-white/5">
+            <span class="material-symbols-outlined text-primary-container">history</span>
+          </div>
+          <h3 class="font-headline-md text-headline-md text-on-surface tracking-tight">Time-travel Debugging</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant">Rewind execution state to any checkpoint. Modify
+            variables on the fly and replay from that exact moment to test fixes instantly.</p>
+        </div>
+        <!-- Card 2 -->
+        <div
+          class="bg-surface border border-white/5 rounded-xl p-lg flex flex-col gap-4 hover:border-white/10 transition-colors relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-4 opacity-10">
+            <span class="material-symbols-outlined text-[100px]">front_hand</span>
+          </div>
+          <div
+            class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center border border-white/5">
+            <span class="material-symbols-outlined text-primary-container">front_hand</span>
+          </div>
+          <h3 class="font-headline-md text-headline-md text-on-surface tracking-tight">Human-in-the-loop</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant">Pause execution to require human approval before
+            critical actions (e.g., sending emails, database writes). Seamlessly integrated with LangGraph.</p>
+        </div>
+        <!-- Card 3 -->
+        <div
+          class="bg-surface border border-white/5 rounded-xl p-lg flex flex-col gap-4 hover:border-white/10 transition-colors">
+          <div
+            class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center border border-white/5">
+            <span class="material-symbols-outlined text-primary-container">stream</span>
+          </div>
+          <h3 class="font-headline-md text-headline-md text-on-surface tracking-tight">Real-time Streaming</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant">Stream both LLM tokens and intermediate state
+            changes directly to your frontend via Server-Sent Events with zero configuration.</p>
+        </div>
+        <!-- Card 4 -->
+        <div
+          class="bg-surface border border-white/5 rounded-xl p-lg flex flex-col gap-4 hover:border-white/10 transition-colors">
+          <div
+            class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center border border-white/5">
+            <span class="material-symbols-outlined text-primary-container">database</span>
+          </div>
+          <h3 class="font-headline-md text-headline-md text-on-surface tracking-tight">Durable Checkpointing</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant">Automatically persist agent state to Postgres or
+            Redis. Recover from failures gracefully and manage long-running multi-turn agent sessions.</p>
+        </div>
+      </div>
+    </section>
+    <!-- Code Block Section -->
+    <section class="max-w-[1000px] mx-auto px-6 py-section-sm" id="code" style="scroll-margin-top: 64px;">
+      <div class="text-center mb-10">
+        <h2 class="font-display-lg text-display-lg text-on-surface tracking-tight">Just write Python.</h2>
+        <p class="font-body-lg text-body-lg text-on-surface-variant mt-4">Flowloom visualizes your existing LangGraph
+          definitions without intrusive decorators.</p>
+      </div>
+      <div
+        class="bg-surface-container-lowest border border-white/10 rounded-xl overflow-hidden shadow-2xl flex flex-col">
+        <!-- IDE Title Bar -->
+        <div class="flex items-center justify-between px-4 py-2 bg-surface-container-low border-b border-white/5 flex-wrap gap-2">
+          <div class="flex items-center gap-4">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-error/40"></div>
+              <div class="w-3 h-3 rounded-full bg-tertiary/40"></div>
+              <div class="w-3 h-3 rounded-full bg-primary/40"></div>
+            </div>
+            <div class="flex items-center gap-2 text-on-surface-variant opacity-60 font-mono text-[11px]">
+              <span class="material-symbols-outlined text-[14px]">folder_open</span>
+              <span id="ideFilePath">projects / flowloom / src / agent.py</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <!-- Live Sync Status Badge -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono mr-1 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="codeSyncStatus">Live Synced to Graph</span>
+            </div>
+            <button id="resetCodeBtn"
+              class="flex items-center gap-1 px-2 py-1 rounded hover:bg-white/5 text-on-surface-variant hover:text-white transition-colors cursor-pointer text-[11px]"
+              title="Reset code template">
+              <span class="material-symbols-outlined text-[14px]">refresh</span>
+              <span class="hidden md:inline">Reset</span>
+            </button>
+            <button id="ideRunBtn"
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container/10 border border-primary-container/30 text-primary-container hover:bg-primary-container/20 transition-all cursor-pointer"
+              aria-label="Run agent workflow in visualizer">
+              <span class="material-symbols-outlined text-[16px] fill-1" id="ideRunIcon">play_arrow</span>
+              <span class="text-[11px] font-medium" id="ideRunLabel">Run</span>
+            </button>
+            <button id="ideShareBtn"
+              class="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white/5 text-on-surface-variant transition-colors cursor-pointer"
+              aria-label="Share code link">
+              <span class="material-symbols-outlined text-[16px]" id="ideShareIcon">share</span>
+              <span class="text-[11px] font-medium" id="ideShareLabel">Share</span>
+            </button>
+            <button id="copyBtn"
+              class="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white/5 text-on-surface-variant transition-colors cursor-pointer"
+              aria-label="Copy active tab code">
+              <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              <span class="text-[11px] font-medium">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="flex bg-surface-container-low border-b border-white/5" id="ideTabBar" role="tablist">
+          <button data-tab="py" role="tab" aria-selected="true"
+            class="ide-tab flex items-center px-4 py-2.5 bg-surface-container-lowest border-r border-white/5 border-t-2 border-t-primary-container gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px] text-primary-container">terminal</span>
+            <span class="text-[12px] font-medium text-on-surface">agent.py</span>
+          </button>
+          <button data-tab="ts" role="tab" aria-selected="false"
+            class="ide-tab flex items-center px-4 py-2.5 hover:bg-white/5 border-r border-white/5 gap-2 cursor-pointer transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant">javascript</span>
+            <span class="text-[12px] font-medium text-on-surface-variant">graph.ts</span>
+          </button>
+          <button data-tab="yaml" role="tab" aria-selected="false"
+            class="ide-tab flex items-center px-4 py-2.5 hover:bg-white/5 border-r border-white/5 gap-2 cursor-pointer transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant">settings</span>
+            <span class="text-[12px] font-medium text-on-surface-variant">config.yaml</span>
+          </button>
+        </div>
+
+        <!-- Editor Area -->
+        <div class="flex flex-1 min-h-[400px] font-mono text-[13px] leading-relaxed relative">
+          <!-- Line Numbers: updated by JS on tab switch & typing -->
+          <div id="lineNumbers"
+            class="w-12 py-6 flex flex-col items-center text-on-surface-variant opacity-30 select-none border-r border-white/5 bg-surface-container-lowest shrink-0">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
+          </div>
+          <!-- Three tab panes: directly contenteditable -->
+          <div class="flex-1 overflow-x-auto bg-surface-container-lowest text-[#c8c4d8]">
+
+            <!-- Tab: agent.py (active by default) -->
+            <div id="tab-py" class="tab-pane p-6">
+              <pre><code id="code-py" contenteditable="true" spellcheck="false" autocorrect="off" autocapitalize="off" class="outline-none block w-full focus:ring-0 cursor-text"><span class="text-[#c5c0ff]">from</span> typing <span class="text-[#c5c0ff]">import</span> TypedDict, Annotated
+<span class="text-[#c5c0ff]">from</span> langgraph.graph <span class="text-[#c5c0ff]">import</span> StateGraph, END
+<span class="text-[#c5c0ff]">from</span> flowloom <span class="text-[#c5c0ff]">import</span> FlowloomCheckpointer
+
+<span class="text-[#c5c0ff]">class</span> <span class="text-primary">AgentState</span>(TypedDict):
+    messages: Annotated[list, add_messages]
+    next_step: str
+
+<span class="text-[#928ea1]"># Initialize the graph</span>
+workflow = StateGraph(AgentState)
+
+<span class="text-[#928ea1]"># Define nodes</span>
+workflow.add_node(<span class="text-[#ffb785]">&quot;agent&quot;</span>, call_model)
+workflow.add_node(<span class="text-[#ffb785]">&quot;action&quot;</span>, tool_executor)
+
+<span class="text-[#928ea1]"># Set entry point and edges</span>
+workflow.set_entry_point(<span class="text-[#ffb785]">&quot;agent&quot;</span>)
+workflow.add_edge(<span class="text-[#ffb785]">&quot;action&quot;</span>, <span class="text-[#ffb785]">&quot;agent&quot;</span>)
+
+<span class="text-[#928ea1]"># Compile with Flowloom persistence</span>
+app = workflow.compile(checkpointer=FlowloomCheckpointer())</code></pre>
+            </div>
+
+            <!-- Tab: graph.ts -->
+            <div id="tab-ts" class="tab-pane p-6 hidden">
+              <pre><code id="code-ts" contenteditable="true" spellcheck="false" autocorrect="off" autocapitalize="off" class="outline-none block w-full focus:ring-0 cursor-text"><span class="text-[#c5c0ff]">import</span> { StateGraph, END } <span class="text-[#c5c0ff]">from</span> <span class="text-[#ffb785]">&quot;@langchain/langgraph&quot;</span>;
+<span class="text-[#c5c0ff]">import</span> { AgentState } <span class="text-[#c5c0ff]">from</span> <span class="text-[#ffb785]">&quot;./types&quot;</span>;
+<span class="text-[#c5c0ff]">import</span> { FlowloomCheckpointer } <span class="text-[#c5c0ff]">from</span> <span class="text-[#ffb785]">&quot;flowloom&quot;</span>;
+
+<span class="text-[#c5c0ff]">const</span> graph = <span class="text-[#c5c0ff]">new</span> <span class="text-primary">StateGraph</span>&lt;AgentState&gt;();
+
+graph.addNode(<span class="text-[#ffb785]">&quot;agent&quot;</span>,  callModel);
+graph.addNode(<span class="text-[#ffb785]">&quot;action&quot;</span>, toolExecutor);
+graph.setEntryPoint(<span class="text-[#ffb785]">&quot;agent&quot;</span>);
+graph.addEdge(<span class="text-[#ffb785]">&quot;action&quot;</span>, <span class="text-[#ffb785]">&quot;agent&quot;</span>);
+
+graph.addConditionalEdges(<span class="text-[#ffb785]">&quot;agent&quot;</span>, routeResponse, {
+  continue: <span class="text-[#ffb785]">&quot;action&quot;</span>,
+  end: END,
+});
+
+<span class="text-[#c5c0ff]">export const</span> app = graph.compile({
+  checkpointer: <span class="text-[#c5c0ff]">new</span> <span class="text-primary">FlowloomCheckpointer</span>(),
+});</code></pre>
+            </div>
+
+            <!-- Tab: config.yaml -->
+            <div id="tab-yaml" class="tab-pane p-6 hidden">
+              <pre><code id="code-yaml" contenteditable="true" spellcheck="false" autocorrect="off" autocapitalize="off" class="outline-none block w-full focus:ring-0 cursor-text"><span class="text-[#928ea1]"># flowloom.config.yaml</span>
+
+<span class="text-primary">checkpointer</span>:
+  <span class="text-primary">type</span>: <span class="text-[#ffb785]">postgres</span>
+  <span class="text-primary">connection_string</span>: <span class="text-[#ffb785]">${DATABASE_URL}</span>
+  <span class="text-primary">table_prefix</span>: <span class="text-[#ffb785]">flowloom_</span>
+
+<span class="text-primary">runtime</span>:
+  <span class="text-primary">max_concurrency</span>: <span class="text-[#c5c0ff]">4</span>
+  <span class="text-primary">timeout_seconds</span>: <span class="text-[#c5c0ff]">300</span>
+
+<span class="text-primary">streaming</span>:
+  <span class="text-primary">enabled</span>: <span class="text-[#c5c0ff]">true</span>
+  <span class="text-primary">mode</span>: <span class="text-[#ffb785]">values</span>          <span class="text-[#928ea1]"># "messages" | "updates"</span></code></pre>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Final CTA -->
+    <section class="max-w-[800px] mx-auto px-6 py-section-lg text-center">
+      <h2 class="font-display-lg text-display-lg text-on-surface mb-8 tracking-tight">Ready to untangle your agents?
+      </h2>
+      <div class="flex justify-center">
+        <a class="bg-primary-container text-on-primary-container px-8 py-4 rounded-xl font-body-lg text-body-lg font-medium hover:opacity-90 transition-all hover:shadow-[0_0_24px_rgba(109,94,248,0.4)] flex items-center gap-2"
+          href="#demo">
+          Start building — free
+          <span class="material-symbols-outlined">rocket_launch</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <!-- Footer -->
+  <footer
+    class="full-width border-t border-white/5 dark:border-white/5 flat no shadows flex flex-col md:flex-row justify-between items-center py-12 px-6 max-w-[1440px] mx-auto gap-8 bg-surface-container-lowest dark:bg-surface-container-lowest relative z-10">
+    <div class="flex flex-col items-center md:items-start gap-4">
+      <div class="flex items-center gap-2">
+        <span
+          class="font-headline-sm text-headline-sm font-semibold text-on-surface dark:text-on-surface">Flowloom</span>
+      </div>
+      <p class="font-label-sm text-label-sm text-on-surface-variant">© 2024 Flowloom. Open-source under MIT.</p>
+      <p class="font-label-sm text-label-sm text-on-surface-variant opacity-60">Built for LangChain &amp; LangGraph.</p>
+    </div>
+    <div class="flex flex-wrap justify-center gap-6">
+      <a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors opacity-80 hover:opacity-100"
+        href="#">Documentation</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors opacity-80 hover:opacity-100"
+        href="#">Changelog</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors opacity-80 hover:opacity-100"
+        href="#">Security</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors opacity-80 hover:opacity-100"
+        href="#">Status</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors opacity-80 hover:opacity-100"
+        href="#">Privacy</a>
+    </div>
+  </footer>
+  <script>
+    // ────────────────────────────────────────────────────────────
+    //  0. Shared flag: OS-level reduced-motion preference
+    // ────────────────────────────────────────────────────────────
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ────────────────────────────────────────────────────────────
+    //  1. IDE Tab Switching, Live Code Editing & Visualizer Sync
+    // ────────────────────────────────────────────────────────────
+    const defaultTemplates = {
+      py: `from typing import TypedDict, Annotated
+from langgraph.graph import StateGraph, END
+from flowloom import FlowloomCheckpointer
+
+class AgentState(TypedDict):
+    messages: Annotated[list, add_messages]
+    next_step: str
+
+# Initialize the graph
+workflow = StateGraph(AgentState)
+
+# Define nodes
+workflow.add_node("agent", call_model)
+workflow.add_node("action", tool_executor)
+
+# Set entry point and edges
+workflow.set_entry_point("agent")
+workflow.add_edge("action", "agent")
+
+# Compile with Flowloom persistence
+app = workflow.compile(checkpointer=FlowloomCheckpointer())`,
+      ts: `import { StateGraph, END } from "@langchain/langgraph";
+import { AgentState } from "./types";
+import { FlowloomCheckpointer } from "flowloom";
+
+const graph = new StateGraph<AgentState>();
+
+graph.addNode("agent",  callModel);
+graph.addNode("action", toolExecutor);
+graph.setEntryPoint("agent");
+graph.addEdge("action", "agent");
+
+graph.addConditionalEdges("agent", routeResponse, {
+  continue: "action",
+  end: END,
+});
+
+export const app = graph.compile({
+  checkpointer: new FlowloomCheckpointer(),
+});`,
+      yaml: `# flowloom.config.yaml
+
+checkpointer:
+  type: postgres
+  connection_string: \${DATABASE_URL}
+  table_prefix: flowloom_
+
+runtime:
+  max_concurrency: 4
+  timeout_seconds: 300
+
+streaming:
+  enabled: true
+  mode: values          # "messages" | "updates"`
+    };
+
+    const tabMeta = {
+      py:   { lineCount: 19, icon: 'terminal', path: 'projects / flowloom / src / agent.py' },
+      ts:   { lineCount: 19, icon: 'javascript', path: 'projects / flowloom / src / graph.ts' },
+      yaml: { lineCount: 14, icon: 'settings', path: 'projects / flowloom / config / flowloom.config.yaml' }
+    };
+
+    function makeLineNums(n) {
+      let h = '';
+      for (let i = 1; i <= n; i++) h += '<span>' + i + '</span>';
+      return h;
+    }
+
+    function updateEditorLines(codeEl) {
+      if (!codeEl) return;
+      const text = codeEl.innerText || codeEl.textContent || '';
+      const lines = text.split(/\r\n|\r|\n/).length;
+      document.getElementById('lineNumbers').innerHTML = makeLineNums(Math.max(1, lines));
+    }
+
+    function syncCodeToVisualizer(rawCode, tabKey) {
+      if (tabKey === 'py' || tabKey === 'ts') {
+        // Extract node names defined in workflow.add_node or graph.addNode
+        const nodeMatches = [...rawCode.matchAll(/(?:add_node|addNode)\(\s*["']([^"']+)["']/g)];
+        if (nodeMatches.length >= 1) {
+          const node2El = document.getElementById('flowNode2Status');
+          if (node2El && nodeMatches[0][1]) {
+            node2El.textContent = `state.next = '${nodeMatches[0][1]}'`;
+          }
+        }
+        if (nodeMatches.length >= 2) {
+          const node3Label = document.querySelector('#flowNode3 [contenteditable="true"]');
+          if (node3Label && nodeMatches[1][1]) {
+            node3Label.textContent = nodeMatches[1][1];
+          }
+        }
+      }
+    }
+
+    function switchTab(key) {
+      // Show/hide panes
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      const activePane = document.getElementById('tab-' + key);
+      activePane.classList.remove('hidden');
+
+      // Update line numbers based on actual content
+      const codeEl = document.getElementById('code-' + key);
+      updateEditorLines(codeEl);
+
+      const pathEl = document.getElementById('ideFilePath');
+      if (pathEl) pathEl.textContent = tabMeta[key].path;
+
+      // Update tab button styles
+      document.querySelectorAll('.ide-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === key;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.className = isActive
+          ? 'ide-tab flex items-center px-4 py-2.5 bg-surface-container-lowest border-r border-white/5 border-t-2 border-t-primary-container gap-2 cursor-pointer'
+          : 'ide-tab flex items-center px-4 py-2.5 hover:bg-white/5 border-r border-white/5 gap-2 cursor-pointer transition-colors';
+        const iconEl = btn.querySelector('.material-symbols-outlined');
+        const lblEl = btn.querySelectorAll('span')[1];
+        iconEl.className = 'material-symbols-outlined text-[16px] ' + (isActive ? 'text-primary-container' : 'text-on-surface-variant');
+        lblEl.className = 'text-[12px] font-medium ' + (isActive ? 'text-on-surface' : 'text-on-surface-variant');
+      });
+    }
+
+    document.getElementById('ideTabBar').addEventListener('click', e => {
+      const btn = e.target.closest('.ide-tab');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    // Live Code Editing & Validation Listener
+    const codeSyncStatus = document.getElementById('codeSyncStatus');
+    let compileDebounce = null;
+
+    ['code-py', 'code-ts', 'code-yaml'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        updateEditorLines(el);
+        const activeTab = document.querySelector('.ide-tab[aria-selected="true"]')?.dataset.tab || 'py';
+        const rawText = el.innerText || el.textContent || '';
+        
+        if (codeSyncStatus) {
+          codeSyncStatus.textContent = 'Compiling AST...';
+          codeSyncStatus.parentElement.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container/20 border border-primary-container/40 text-primary text-[10px] font-mono mr-1 shadow-sm';
+        }
+
+        clearTimeout(compileDebounce);
+        compileDebounce = setTimeout(() => {
+          syncCodeToVisualizer(rawText, activeTab);
+          if (codeSyncStatus) {
+            codeSyncStatus.textContent = 'Live Synced to Graph';
+            codeSyncStatus.parentElement.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono mr-1 shadow-sm';
+          }
+        }, 300);
+      });
+    });
+
+    // Reset Code Button
+    const resetCodeBtn = document.getElementById('resetCodeBtn');
+    if (resetCodeBtn) {
+      resetCodeBtn.addEventListener('click', () => {
+        const activeTab = document.querySelector('.ide-tab[aria-selected="true"]')?.dataset.tab || 'py';
+        const codeEl = document.getElementById(`code-${activeTab}`);
+        if (codeEl && defaultTemplates[activeTab]) {
+          codeEl.textContent = defaultTemplates[activeTab];
+          updateEditorLines(codeEl);
+          syncCodeToVisualizer(defaultTemplates[activeTab], activeTab);
+          if (codeSyncStatus) {
+            codeSyncStatus.textContent = 'Template Restored';
+            setTimeout(() => {
+              codeSyncStatus.textContent = 'Live Synced to Graph';
+            }, 1200);
+          }
+        }
+      });
+    }
+
+    // IDE Run button: executes the graph workflow in the visualizer above
+    const ideRunBtn = document.getElementById('ideRunBtn');
+    const ideRunIcon = document.getElementById('ideRunIcon');
+    const ideRunLabel = document.getElementById('ideRunLabel');
+
+    if (ideRunBtn) {
+      ideRunBtn.addEventListener('click', () => {
+        ideRunIcon.textContent = 'progress_activity';
+        ideRunIcon.classList.add('animate-spin');
+        ideRunLabel.textContent = 'Running...';
+        ideRunBtn.disabled = true;
+
+        // Smoothly scroll to the demo visualizer
+        const demoEl = document.getElementById('demo');
+        if (demoEl) {
+          demoEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Trigger the live execution trace animation
+        setTimeout(() => {
+          startTrace();
+        }, 400);
+
+        setTimeout(() => {
+          ideRunIcon.textContent = 'play_arrow';
+          ideRunIcon.classList.remove('animate-spin');
+          ideRunLabel.textContent = 'Run';
+          ideRunBtn.disabled = false;
+        }, 2200);
+      });
+    }
+
+    // IDE Share button: copies snippet link to clipboard
+    const ideShareBtn = document.getElementById('ideShareBtn');
+    const ideShareIcon = document.getElementById('ideShareIcon');
+    const ideShareLabel = document.getElementById('ideShareLabel');
+
+    if (ideShareBtn) {
+      ideShareBtn.addEventListener('click', async () => {
+        try {
+          const shareUrl = window.location.origin + window.location.pathname + '#code';
+          await navigator.clipboard.writeText(shareUrl);
+          ideShareIcon.textContent = 'check';
+          ideShareLabel.textContent = 'Link Copied!';
+          ideShareBtn.disabled = true;
+          setTimeout(() => {
+            ideShareIcon.textContent = 'share';
+            ideShareLabel.textContent = 'Share';
+            ideShareBtn.disabled = false;
+          }, 1500);
+        } catch (_) { }
+      });
+    }
+
+    // ────────────────────────────────────────────────────────────
+    //  2. Copy button: copies active tab plain-text via Clipboard API
+    // ────────────────────────────────────────────────────────────
+    const copyBtn = document.getElementById('copyBtn');
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        const codeEl = document.querySelector('.tab-pane:not(.hidden) pre code');
+        await navigator.clipboard.writeText(codeEl.textContent.trim());
+        const icon = copyBtn.querySelector('.material-symbols-outlined');
+        const lbl = copyBtn.querySelector('span:last-child');
+        icon.textContent = 'check';
+        lbl.textContent = 'Copied!';
+        copyBtn.disabled = true;
+        setTimeout(() => {
+          icon.textContent = 'content_copy';
+          lbl.textContent = 'Copy';
+          copyBtn.disabled = false;
+        }, 1500);
+      } catch (_) {
+        // Clipboard API unavailable (e.g. non-HTTPS, permissions) — fail silently
+      }
+    });
+
+    // ────────────────────────────────────────────────────────────
+    //  3. Execution Trace playback
+    // ────────────────────────────────────────────────────────────
+    const TRACE_LOG = [
+      {
+        time: '00:00.00', label: 'input', labelCls: 'text-secondary',
+        bodyCls: 'bg-surface border border-white/5 rounded p-2 text-[12px] text-on-surface',
+        content: 'User query received: &ldquo;Find latest AI news&hellip;&rdquo;',
+        indent: false,
+        activeNode: 1,
+        statusText: { node: 1, text: 'Query received' }
+      },
+      {
+        time: '00:00.15', label: 'router', labelCls: 'text-primary-container',
+        bodyCls: 'bg-surface border border-primary-container/20 rounded p-2 text-[12px] text-on-surface border-l-2 border-l-primary-container',
+        content: 'Analyzing intent&hellip; routing to <span class="text-primary font-mono text-[11px]">web_search</span> tool.',
+        indent: false,
+        activeNode: 2,
+        statusText: { node: 2, text: "state.next = 'search_tool'" }
+      },
+      {
+        time: '00:00.42', label: 'web_search', labelCls: 'text-secondary',
+        bodyCls: 'bg-surface border border-white/5 rounded p-2 text-[12px] text-on-surface-variant flex items-center gap-2',
+        content: '<span class="material-symbols-outlined text-[14px] animate-spin text-primary">progress_activity</span>&nbsp;Fetching SERP results&hellip;',
+        indent: true,
+        activeNode: 3,
+        statusText: { node: 3, text: 'Executing... 1.2s' }
+      },
+      {
+        time: '00:01.62', label: 'web_search', labelCls: 'text-secondary',
+        bodyCls: 'bg-surface border border-white/5 rounded p-2 text-[12px] text-on-surface border-l-2 border-l-secondary',
+        content: '<div class="flex items-center gap-1.5 text-[#ffb785] text-[11px] mb-1 font-mono"><span class="material-symbols-outlined text-[14px] text-[#ffb785]">check_circle</span><span>HTTP 200 OK &bull; 3 sources fetched</span></div><span class="text-on-surface-variant text-[11px]">Retrieved top platform announcements.</span>',
+        indent: true,
+        activeNode: 3,
+        statusText: { node: 3, text: 'Success (1.2s)' }
+      },
+      {
+        time: '00:01.88', label: 'llm_synthesize', labelCls: 'text-primary-container',
+        bodyCls: 'bg-surface border border-primary-container/30 rounded p-2 text-[12px] text-on-surface border-l-2 border-l-primary-container',
+        content: '<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-primary animate-pulse">auto_awesome</span><span>Streaming synthesized summary&hellip;</span></div>',
+        indent: false,
+        activeNode: 4,
+        statusText: { node: 4, text: 'Streaming tokens...' }
+      },
+      {
+        time: '00:02.40', label: 'output', labelCls: 'text-secondary',
+        bodyCls: 'bg-surface border border-white/5 rounded p-2 text-[12px] text-on-surface',
+        content: '<span class="text-on-surface">&ldquo;Here are the latest agent runtime updates&hellip;&rdquo;</span> <span class="text-[10px] text-on-surface-variant font-mono ml-1">(248 tokens)</span>',
+        indent: false,
+        activeNode: 4,
+        statusText: { node: 4, text: 'Complete (248 tok)' }
+      }
+    ];
+
+    const traceContainer = document.getElementById('traceEntries');
+    const playBtn = document.getElementById('tracePlayBtn');
+    const playIcon = document.getElementById('tracePlayIcon');
+    const playLabel = document.getElementById('tracePlayLabel');
+    const stepBtn = document.getElementById('traceStepBtn');
+
+    let traceIdx = 0;
+    let traceTimer = null;
+    let traceRunning = false;
+
+    let userCustomQuery = 'Find latest AI news';
+    let userCustomRoute = "state.next = 'search_tool'";
+
+    function resetNodeStates() {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('flowNode' + i);
+        if (el) el.classList.remove('is-active');
+      }
+      const s1 = document.getElementById('flowNode1Status');
+      const s2 = document.getElementById('flowNode2Status');
+      const s3 = document.getElementById('flowNode3Status');
+      const s4 = document.getElementById('flowNode4Status');
+      if (s1 && !s1.textContent.trim()) s1.textContent = '"' + userCustomQuery + '"';
+      if (s2 && !s2.textContent.trim()) s2.textContent = userCustomRoute;
+      if (s3) s3.textContent = 'Standby';
+      if (s4) s4.textContent = 'Waiting...';
+    }
+
+    // Direct inline node edit listeners
+    const node1Input = document.getElementById('flowNode1Status');
+    if (node1Input) {
+      node1Input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          node1Input.blur();
+          startTrace();
+        }
+      });
+      node1Input.addEventListener('input', () => {
+        userCustomQuery = node1Input.textContent.replace(/["“”]/g, '').trim() || 'Find latest news';
+      });
+    }
+
+    const node2Input = document.getElementById('flowNode2Status');
+    if (node2Input) {
+      node2Input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          node2Input.blur();
+          startTrace();
+        }
+      });
+      node2Input.addEventListener('input', () => {
+        userCustomRoute = node2Input.textContent.trim() || "state.next = 'search_tool'";
+      });
+    }
+
+    function syncNodeState(entry) {
+      if (!entry) return;
+      if (entry.activeNode) {
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById('flowNode' + i);
+          if (el) {
+            if (i === entry.activeNode) {
+              el.classList.add('is-active');
+            } else if (i < entry.activeNode) {
+              el.classList.remove('is-active');
+            }
+          }
+        }
+      }
+      if (entry.statusText) {
+        const stEl = document.getElementById('flowNode' + entry.statusText.node + 'Status');
+        if (stEl && entry.statusText.node > 2) {
+          stEl.textContent = entry.statusText.text;
+        }
+      }
+    }
+
+    function buildEntry(entry) {
+      const wrap = document.createElement('div');
+      wrap.className = 'trace-entry flex flex-col gap-1' + (entry.indent ? ' relative pl-4 border-l border-white/10 ml-2' : '');
+
+      if (entry.indent) {
+        const dot = document.createElement('div');
+        dot.className = 'absolute w-2 h-px bg-white/10 left-0 top-2';
+        wrap.appendChild(dot);
+      }
+
+      const hdr = document.createElement('div');
+      hdr.className = 'flex items-center justify-between text-[11px] font-mono';
+      hdr.innerHTML = '<span class="text-on-surface-variant">' + entry.time + '</span>' +
+        '<span class="' + entry.labelCls + '">' + entry.label + '</span>';
+
+      const body = document.createElement('div');
+      body.className = entry.bodyCls;
+      body.innerHTML = entry.content;
+
+      wrap.appendChild(hdr);
+      wrap.appendChild(body);
+      return wrap;
+    }
+
+    function appendNextEntry() {
+      if (traceIdx >= TRACE_LOG.length) { pauseTrace(); return; }
+      const entry = TRACE_LOG[traceIdx++];
+      if (traceIdx === 1 && node1Input) {
+        const customQ = node1Input.textContent.replace(/["“”]/g, '').trim() || userCustomQuery;
+        entry.content = 'User query received: &ldquo;' + customQ + '&rdquo;';
+      }
+      const el = buildEntry(entry);
+      traceContainer.appendChild(el);
+      traceContainer.scrollTop = traceContainer.scrollHeight;
+      syncNodeState(entry);
+      if (prefersReducedMotion) {
+        el.classList.add('visible');
+      } else {
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('visible')));
+      }
+      if (traceIdx >= TRACE_LOG.length) {
+        pauseTrace();
+      }
+    }
+
+    function pauseTrace() {
+      traceRunning = false;
+      clearInterval(traceTimer); traceTimer = null;
+      playIcon.textContent = 'play_arrow';
+      playLabel.textContent = 'Play';
+    }
+
+    function startTrace() {
+      if (traceIdx >= TRACE_LOG.length) {
+        traceContainer.innerHTML = '';
+        traceIdx = 0;
+        resetNodeStates();
+      }
+      traceRunning = true;
+      playIcon.textContent = 'pause';
+      playLabel.textContent = 'Pause';
+
+      if (prefersReducedMotion) {
+        traceContainer.innerHTML = ''; traceIdx = 0;
+        TRACE_LOG.forEach(e => {
+          appendNextEntry();
+        });
+        pauseTrace();
+        return;
+      }
+
+      appendNextEntry();
+      traceTimer = setInterval(() => {
+        if (traceIdx >= TRACE_LOG.length) {
+          pauseTrace();
+        } else {
+          appendNextEntry();
+        }
+      }, 700);
+    }
+
+    playBtn.addEventListener('click', () => traceRunning ? pauseTrace() : startTrace());
+    stepBtn.addEventListener('click', () => {
+      pauseTrace();
+      if (traceIdx >= TRACE_LOG.length) {
+        traceContainer.innerHTML = '';
+        traceIdx = 0;
+        resetNodeStates();
+      }
+      appendNextEntry();
+    });
+
+    // ────────────────────────────────────────────────────────────
+    //  4. IntersectionObserver — triggers edge draw-in + trace auto-play
+    //     on first scroll-into-view of #flow-canvas (fires once only)
+    // ────────────────────────────────────────────────────────────
+    const flowCanvas = document.getElementById('flow-canvas');
+    let edgesTriggered = false;
+
+    const demoObs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && !edgesTriggered) {
+        edgesTriggered = true;
+        // Add class that enables the CSS edge draw animation
+        flowCanvas.classList.add('edges-triggered');
+        // Auto-start trace with a short delay so edge animation leads
+        if (!traceRunning && traceIdx === 0) {
+          setTimeout(startTrace, 500);
+        }
+      }
+    }, { threshold: 0.3 });
+
+    demoObs.observe(flowCanvas);
+
+    // ────────────────────────────────────────────────────────────
+    //  5. Hamburger menu toggle (mobile only)
+    // ────────────────────────────────────────────────────────────
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const hamburgerIcon = document.getElementById('hamburgerIcon');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburgerBtn.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('is-open');
+      hamburgerIcon.textContent = isOpen ? 'close' : 'menu';
+      hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('is-open');
+        hamburgerIcon.textContent = 'menu';
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // ────────────────────────────────────────────────────────────
+    //  6. Konami Code Easter Egg (logic preserved)
+    //     Bonus: resets edge animation so it re-draws after egg ends
+    // ────────────────────────────────────────────────────────────
+    const konamiCode = [
+      'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+      'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+      'b', 'a'
+    ];
+    let konamiIdx = 0;
+
+    document.addEventListener('keydown', e => {
+      const expected = konamiCode[konamiIdx];
+      if (e.key === expected || e.key.toLowerCase() === expected.toLowerCase()) {
+        konamiIdx++;
+        if (konamiIdx === konamiCode.length) { activateEasterEgg(); konamiIdx = 0; }
+      } else {
+        konamiIdx = 0;
+      }
+    });
+
+    function activateEasterEgg() {
+      if (!flowCanvas) return;
+      flowCanvas.classList.toggle('konami-active');
+      setTimeout(() => {
+        if (flowCanvas.classList.contains('konami-active')) {
+          flowCanvas.classList.remove('konami-active');
+          // Reset edge class so edges re-animate after egg reverts
+          flowCanvas.classList.remove('edges-triggered');
+          edgesTriggered = false;
+          requestAnimationFrame(() => {
+            flowCanvas.classList.add('edges-triggered');
+            edgesTriggered = true;
+          });
+        }
+      }, 5000); // Revert after 5 seconds
+    }
+  </script>
+
+
+</body>
+
+</html>
